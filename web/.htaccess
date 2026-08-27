@@ -48,6 +48,14 @@ DirectoryIndex app.php
     AddType application/json json.gz json.br
 </IfModule>
 
+# Build output filenames are content-hashed, so the bytes behind a URL never
+# change: let browsers cache them for a year and skip revalidation entirely.
+<IfModule mod_headers.c>
+    <LocationMatch "^/build/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </LocationMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
