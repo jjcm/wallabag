@@ -4,7 +4,6 @@ import './bootstrap';
 import '@materializecss/materialize/dist/css/materialize.css';
 
 /* Fonts */
-import 'material-design-icons-iconfont/dist/material-design-icons.css';
 import '@fontsource/atkinson-hyperlegible';
 import '@fontsource/eb-garamond';
 import '@fontsource/lato';

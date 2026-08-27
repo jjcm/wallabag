@@ -1,0 +1,13 @@
+/*
+ * Self-hosted subset of the Material Icons font, containing only the glyphs
+ * wallabag uses (see assets/fonts/material-icons-subset.txt and
+ * scripts/subset-material-icons.py). Replaces the full icon font shipped by
+ * material-design-icons-iconfont, cutting the font payload from ~122KB to ~9KB.
+ */
+@font-face {
+  font-family: "Material Icons";
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url("../fonts/MaterialIcons-Subset.woff2") format("woff2");
+}
