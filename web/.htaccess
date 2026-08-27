@@ -17,6 +17,45 @@ DirectoryIndex app.php
     Options -MultiViews
 </IfModule>
 
+# Serve the precompressed .br/.gz siblings the production build emits next to
+# each static asset, so clients get compressed bytes without on-the-fly work.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{HTTP:Accept-Encoding} br
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_FILENAME}\.br -f
+    RewriteRule ^(.*)$ $1.br [QSA,E=SERVE_BR:1,L]
+
+    RewriteCond %{HTTP:Accept-Encoding} gzip
+    RewriteCond %{REQUEST_FILENAME} -f
+    RewriteCond %{REQUEST_FILENAME}\.gz -f
+    RewriteRule ^(.*)$ $1.gz [QSA,E=SERVE_GZ:1,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set Content-Encoding br env=REDIRECT_SERVE_BR
+    Header set Content-Encoding gzip env=REDIRECT_SERVE_GZ
+    Header append Vary Accept-Encoding env=REDIRECT_SERVE_BR
+    Header append Vary Accept-Encoding env=REDIRECT_SERVE_GZ
+</IfModule>
+
+<IfModule mod_mime.c>
+    RemoveType .gz .br
+    AddType text/javascript js.gz js.br
+    AddType text/css css.gz css.br
+    AddType image/svg+xml svg.gz svg.br
+    AddType application/json json.gz json.br
+</IfModule>
+
+# Build output filenames are content-hashed, so the bytes behind a URL never
+# change: let browsers cache them for a year and skip revalidation entirely.
+<IfModule mod_headers.c>
+    <LocationMatch "^/build/">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </LocationMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     RewriteEngine On
 

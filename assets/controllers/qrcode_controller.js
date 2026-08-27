@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import jrQrcode from 'jr-qrcode';
 
+/* stimulusFetch: 'lazy' */
 export default class extends Controller {
   static values = { url: String };
 

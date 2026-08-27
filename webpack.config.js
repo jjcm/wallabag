@@ -1,6 +1,8 @@
 const path = require('path');
+const zlib = require('zlib');
 const Encore = require('@symfony/webpack-encore');
 const { codecovWebpackPlugin } = require('@codecov/webpack-plugin');
+const CompressionPlugin = require('compression-webpack-plugin');
 
 if (!Encore.isRuntimeEnvironmentConfigured()) {
   Encore.configureRuntimeEnvironment(process.env.NODE_ENV || 'dev');
@@ -37,5 +39,29 @@ Encore
     bundleName: 'wallabag',
     uploadToken: process.env.CODECOV_TOKEN,
   }));
+
+if (Encore.isProduction()) {
+  // Emit precompressed .gz/.br siblings so the web server can serve them
+  // directly (Apache mod_rewrite rules in web/.htaccess, nginx gzip_static /
+  // brotli_static) instead of compressing on the fly or sending plain bytes.
+  Encore
+    .addPlugin(new CompressionPlugin({
+      filename: '[path][base].gz',
+      algorithm: 'gzip',
+      test: /\.(js|css|svg|json|txt|map)$/,
+      threshold: 1024,
+      minRatio: 0.9,
+    }))
+    .addPlugin(new CompressionPlugin({
+      filename: '[path][base].br',
+      algorithm: 'brotliCompress',
+      compressionOptions: {
+        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
+      },
+      test: /\.(js|css|svg|json|txt|map)$/,
+      threshold: 1024,
+      minRatio: 0.9,
+    }));
+}
 
 module.exports = Encore.getWebpackConfig();
